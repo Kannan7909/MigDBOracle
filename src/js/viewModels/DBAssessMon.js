@@ -11,7 +11,7 @@ function(ko, oj, ojknockout,app, ojtable, ArrayDataProvider) {
     
     
      self.DepName =  context.routerState.detail.dep_url;
-     self.AssessmentID = ko.observable(context.params.AssessmentID);
+     self.AssessmentID = ko.observable(context.params.AssessmentID);     
 
          self.assessmentResults = ko.observable(null);
     self.assessmentsList = ko.observableArray([]);
@@ -29,7 +29,7 @@ function(ko, oj, ojknockout,app, ojtable, ArrayDataProvider) {
       self.requiredMemory = ko.observable();
       self.peakIops = ko.observable();
       self.effectiveCores = ko.observable();
-      self.tablespaceMetrics = ko.observableArray([]);
+      self.tablespaceMetrics = ko.observableArray();
        // UI state
     self.currentView = ko.observable('connection'); // connection, results, assessments
     self.currentAssessmentId = ko.observable(null);
@@ -56,145 +56,134 @@ var monAll;
     };
   
      
-        self.monAssessment = function() {
-        $.ajax({
+    self.monAssessment = function () {
+      self.currentView("connection");
+      $.ajax({
         url: self.DepName() + "/mon-assessment",
-        type: 'POST',
+        type: "POST",
         data: JSON.stringify({
-          AssessmentID : self.AssessmentID()
+          AssessmentID: self.AssessmentID()
         }),
-        dataType: 'json',
-        contentType: 'application/json',
+        dataType: "json",
+        contentType: "application/json",
         timeout: sessionStorage.getItem("timeInterval") || 60000,
         context: self,
+
         error: function (xhr, textStatus, errorThrown) {
-          if(textStatus == 'timeout' || textStatus == 'error'){
-            document.querySelector('#TimeoutSup').open();
+          if (textStatus === "timeout" || textStatus === "error") {
+            document.querySelector("#TimeoutSup").open();
           }
-          self.addMessage('✗ Assessment failed: ' + errorThrown, 'error');
+          self.addMessage("✗ Assessment failed: " + errorThrown, "error");
         },
+
         success: function (data) {
-          // Database metrics
-        self.databaseMetrics([]);  
-        self.databaseMetrics.push(
-        {label: 'Database Size (GB)', value: data[0].size_gb},
-        {label: 'Character Set', value: data[0].character_set},
-        {label: 'Total Schemas', value: data[0].schema_count},
-        {label: 'Total Tables', value: data[0].table_count},
-        {label: 'Total Indexes', value: data[0].index_count},
-        {label: 'Procedures', value: data[0].procedures},
-        {label: 'Functions', value: data[0].functions},
-        {label: 'Packages', value: data[0].packages}
-      );
-      self.tablespaceMetrics.push(data[0]['tablespaces']);
- // Features
-       self.featuresList.removeAll();
-//self.compatibilityChartData.removeAll();
 
-// Push new features
-const features = data[1];
-features.forEach(f => self.featuresList.push(f));
+          self.databaseMetrics.removeAll();
+          self.databaseMetrics.push(
+            { label: "Database Size (GB)", value: data[0].size_gb },
+            { label: "Character Set", value: data[0].character_set },
+            { label: "Total Schemas", value: data[0].schema_count },
+            { label: "Total Tables", value: data[0].table_count },
+            { label: "Total Indexes", value: data[0].index_count },
+            { label: "Procedures", value: data[0].procedures },
+            { label: "Functions", value: data[0].functions },
+            { label: "Packages", value: data[0].packages }
+          );
 
-// Count statuses
-const compatible = features.filter(f => f.status === 'Compatible').length;
-const modified   = features.filter(f => f.status === 'Modified').length;
-const notUsed    = features.filter(f => f.status === 'Not Used').length;
-const errors     = features.filter(f => f.status === 'Error').length;
+          self.tablespaceMetrics.removeAll();
+          self.tablespaceMetrics(data[0].tablespaces || []);
 
-// Update chart
-self.compatibilityChartData.push(
-    {id: 1, series: 'Compatibility', group: 'Compatible', value: compatible},
-    {id: 2, series: 'Compatibility', group: 'Modified',   value: modified},
-    {id: 3, series: 'Compatibility', group: 'Not Used',   value: notUsed},
-    {id: 4, series: 'Compatibility', group: 'Errors',     value: errors}
-);
+          self.featuresList.removeAll();
+          const features = data[1] || [];
+          self.featuresList(features);
 
- self.schemasList.removeAll();
+          const compatible = features.filter(f => f.status === "Compatible").length;
+          const modified   = features.filter(f => f.status === "Modified").length;
+          const notUsed    = features.filter(f => f.status === "Not Used").length;
+          const errors     = features.filter(f => f.status === "Error").length;
 
-      for (var i = 0; i < data[2].length; i++) {
+          // self.compatibilityChartData.removeAll();
+          self.compatibilityChartData([
+            { id: 1, series: "Compatible", group: "Compatibility", value: compatible },
+            { id: 2, series: "Modified", group: "Compatibility",   value: modified },
+            { id: 3, series: "Not Used", group: "Compatibility",   value: notUsed },
+            { id: 4, series: "Errors", group: "Compatibility",     value: errors }
+          ]);
+          
+          self.schemasList.removeAll();
+          self.schemasList(data[2] || []);
 
-        self.schemasList.push(data[2][i]);
-      }
+          self.blockersList.removeAll();
+          self.blockersList(data[3] || []);
 
-        for (var i = 0; i < data[3].length; i++) {
-          self.blockersList.push(data[3][i]);
-        }
-             self.sourceMetrics.removeAll();
-             self.sourceMetrics(data[4]['source_metrics']);
-             self.requirements.removeAll();
-             self.requirements(data[4]['requirements']);
-             self.recommendations.removeAll();
-             self.recommendations(data[4]['recommendations']);
+          self.sourceMetrics(data[4].source_metrics || {});
+          self.requirements(data[4].requirements || {});
+          self.recommendations(data[4].recommendations || {});
 
-        self.avgCpuPct(data[4]['source_metrics'].avg_cpu_percent);
-        self.peakCpuPct(data[4]['source_metrics'].peak_cpu_percent);
-        self.requiredVcpus(data[4]['requirements'].required_vcpus);
-        self.requiredMemory(data[4]['requirements'].required_memory_gb);
-        self.peakIops(data[4]['source_metrics'].peak_total_iops);
-        self.effectiveCores = ko.computed(() => {
-          const avg = self.avgCpuPct();
-          const totalCores = data[4]['source_metrics'].cpu_cores || 1;
-          return Math.round((avg / 100) * totalCores * 10) / 10;
-        });
+          self.avgCpuPct(self.sourceMetrics().avg_cpu_percent || 0);
+          self.peakCpuPct(self.sourceMetrics().peak_cpu_percent || 0);
+          self.requiredVcpus(self.requirements().required_vcpus || 0);
+          self.requiredMemory(self.requirements().required_memory_gb || 0);
+          self.peakIops(self.sourceMetrics().peak_total_iops || 0);
 
-// self.kpiData.removeAll();
- self.kpiData.push({
-    id: 1,
-    value: data[0].size_gb,
-    label: "Database Size (GB)",
-    styleClass: "kpi-blue"
-  },
-  {
-    id: 2,
-    value: data[0].schema_count,
-    label: "Schemas",
-    styleClass: "kpi-pink"
-  },
-  {
-    id: 3,
-    value: self.avgCpuPct(),
-    label: "Avg CPU %",
-    styleClass: "kpi-blue"
-  },
-  {
-    id: 4,
-    value: self.peakCpuPct(),
-    label: "Peak CPU %",
-    styleClass: "kpi-blue"
-  },
-  {
-    id: 5,
-    value: self.requiredVcpus(),
-    label: "Required vCPUs",
-    styleClass: "kpi-blue"
-  },  
-  {
-    id: 6,
-    value: self.requiredMemory(),
-    label: "Required Memory (GB)",
-    styleClass: "kpi-blue"
-  },  
-  {
-    id: 7,
-    value: self.peakIops(),
-    label: "Peak IOPS",
-    styleClass: "kpi-blue"
-  },  
-  {
-    id: 8,
-    value: self.effectiveCores,
-    label: "Effective CPU Cores",
-    styleClass: "kpi-blue"
-  }
-);
+          // self.kpiData.removeAll();
+          self.kpiData([
+            {
+              id: 1,
+              value: data[0].size_gb,
+              label: "Database Size (GB)",
+              styleClass: "kpi-blue"
+            },
+            {
+              id: 2,
+              value: data[0].schema_count,
+              label: "Schemas",
+              styleClass: "kpi-pink"
+            },
+            {
+              id: 3,
+              value: self.avgCpuPct(),
+              label: "Avg CPU %",
+              styleClass: "kpi-blue"
+            },
+            {
+              id: 4,
+              value: self.peakCpuPct(),
+              label: "Peak CPU %",
+              styleClass: "kpi-blue"
+            },
+            {
+              id: 5,
+              value: self.requiredVcpus(),
+              label: "Required vCPUs",
+              styleClass: "kpi-blue"
+            },
+            {
+              id: 6,
+              value: self.requiredMemory(),
+              label: "Required Memory (GB)",
+              styleClass: "kpi-blue"
+            },
+            {
+              id: 7,
+              value: self.peakIops(),
+              label: "Peak IOPS",
+              styleClass: "kpi-blue"
+            },
+            {
+              id: 8,
+              value: self.effectiveCores(),
+              label: "Effective CPU Cores",
+              styleClass: "kpi-blue"
+            }
+          ]);
 
-                        self.addMessage('✓ Assessment completed successfully!', 'confirmation');
-                        self.currentView('results');
-        console.log(self.tablespaceMetrics())
-          return self;
+          self.addMessage("✓ Assessment completed successfully!", "confirmation");
+          self.currentView("results");
         }
       });
     };
+
 
 
 
@@ -217,11 +206,12 @@ self.compatibilityChartData.push(
     
     // Chart data for compatibility
    
-    self.compatibilityDataProvider = new ArrayDataProvider(self.compatibilityChartData(), {keyAttributes: 'id'});
+    self.compatibilityDataProvider = new ArrayDataProvider(self.compatibilityChartData, {
+      keyAttributes: 'id'
+    });
 
 
-    
-
+      
         self.recommendedRdsDP = new ArrayDataProvider(self.recommendations, {keyAttributes: 'instance_class'});
       // Recommendations
  
@@ -229,9 +219,12 @@ self.compatibilityChartData.push(
   { headerText: "Attribute", field: "label" },
   { headerText: "Value", field: "value" }
 ];
-
+  
+    
+    
     self.costSummaryDP = new ArrayDataProvider(self.recommendations, { keyAttributes: "label" });
 
+    self.assesmentList = ko.observableArray()
     // Load all assessments
     self.loadAssessments = function() {
       self.assessmentsList.removeAll();
@@ -250,7 +243,10 @@ self.compatibilityChartData.push(
         success: function (data) {
           for (var i = 0; i < data.assessments.length; i++) {
             self.assessmentsList.push(data.assessments[i]);
-          }
+            self.assesmentList.push({
+              value: data.assessments[i][0], label: data.assessments[i][0]
+            })
+          }          
           self.assessmentsList.valueHasMutated();
           self.currentView('assessments');
           self.addMessage('Loaded ' + data.total + ' assessments', 'info');
@@ -258,7 +254,13 @@ self.compatibilityChartData.push(
         }
       });
     };
-    
+    self.assesmentListDP = new ArrayDataProvider(self.assesmentList, {
+        keyAttributes: 'value'
+    });
+
+    self.assessmentChangeActionHandler = ()=>{
+      self.monAssessment();
+    }
     // Load specific assessment
     self.loadAssessment = function(event, data) {
       const assessmentId = data.data.assessment_id;
@@ -351,6 +353,7 @@ self.compatibilityChartData.push(
         context: self,
         error: function (xhr, textStatus, errorThrown) {
           if(textStatus == 'timeout' || textStatus == 'error'){
+            
             document.querySelector('#TimeoutSup').open();
           }
         },
@@ -459,6 +462,7 @@ self.compatibilityChartData.push(
         else {
           app.onAppSuccess();
           self.monAssessment();
+          self.loadAssessments();
           self.currentView('connection')
         };
       }

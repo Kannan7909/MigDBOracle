@@ -1,0 +1,199 @@
+<h6 class="demo-center-items oj-typography-heading-xl oj-sm-margin-4x-top">Compare Pad Agent Job</h6>
+
+<div class="oj-panel oj-flex-item oj-sm-margin-4x-bottom oj-xl-margin-10x oj-xl-padding-10x oj-lg-margin-7x oj-lg-padding-7x oj-md-margin-4x oj-md-padding-4x oj-sm-margin-1x oj-sm-padding-1x">
+    <div id="jobsList">
+        <div class="oj-flex oj-sm-justify-content-flex-end oj-sm-align-items-center">
+            <oj-button id="button1" on-oj-action="{{runJob}}" style="margin-right: 10px;">Run Job</oj-button>
+            <oj-button id="button1" on-oj-action="{{createJob}}" style="margin-right: 10px;">Create Job</oj-button>
+        </div>
+
+        <div class="oj-flex oj-sm-margin-4x">
+            <div class="oj-flex-item oj-sm-2 oj-panel oj-bg-neutral-30" style="margin-right: 10px;">
+                <oj-film-strip id="masonaryFilmStrip"
+                    orientation="vertical"
+                    max-items-per-page="5"
+                    arrow-placement="adjacent"
+                    current-item="{{currDetailPage}}">
+                    <oj-bind-for-each data="[[jobProvider]]">
+                        <template data-oj-as="job">
+                            <div class="oj-masonrylayout-tile-1x1 job-tile"
+                                tabindex="0"
+                                on-click="[[() => masterClick(job.index, job.data.id)]]"
+                                :class="[[{'oj-selected': isMasterItemSelected(job.index)}]]">
+
+                                <div class="oj-typography-heading-sm">
+                                    <oj-bind-text value="[[job.data.name]]"></oj-bind-text>
+                                </div>
+
+                                <div class="oj-typography-body-sm oj-sm-margin-top-1x">
+                                    <oj-bind-text value="[[job.data.description]]"></oj-bind-text>
+                                </div>
+
+                                <div class="oj-typography-caption oj-text-color-secondary oj-sm-margin-top-2x">
+                                    <oj-bind-text value="[[job.data.createdOnFormatted]]"></oj-bind-text>
+                                </div>
+                            </div>
+                        </template>
+                    </oj-bind-for-each>
+                </oj-film-strip>
+            </div>
+
+            <div class="oj-flex-item oj-sm-9">
+                <div class="oj-panel oj-sm-padding-4x">
+                    <oj-form-layout max-columns="3" direction="row">
+                        <oj-input-text 
+                            label-hint="Job Name" 
+                            readonly="true" 
+                            value="{{currentJobName}}">
+                        </oj-input-text>
+                        <oj-text-area
+                            value="{{currentJobDescription}}"
+                            label-hint="Description"
+                            rows="2"
+                            on-value-changed="[[onFieldChanged]]">
+                        </oj-text-area>
+                        <oj-select-single
+                            id="profile_id"
+                            label-hint="Profile"
+                            value="{{currentJobProfileId}}"
+                            data="[[profilesDp]]"
+                            on-value-changed="[[onFieldChanged]]">
+                        </oj-select-single>
+                    </oj-form-layout>   
+                    <hr>
+                    <div>
+                        <div class="oj-flex oj-sm-justify-content-space-between">
+                            <h5>Linked Groups</h5>  
+                            <div>
+                                <oj-button id="button1" on-oj-action="{{updateJobDetails}}" style="margin-right: 10px;">Update Job</oj-button>
+                            </div>               
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <oj-accordion id="dynamicAccordion">
+                                <oj-bind-for-each data="[[allGroupComparePairs]]">
+                                    <template data-oj-as="item">
+                                        <oj-collapsible :id="[[item.data.groupId]]">
+                                            <h3 slot="header">
+                                                <oj-bind-text value="[[item.data.groupName]]"></oj-bind-text>
+                                            </h3>
+                                            <div>
+                                                <oj-table
+                                                    id="table"
+                                                    style="width: 100%;"
+                                                    aria-label="Compar pair table"
+                                                    accessibility.row-header="comparePairName"
+                                                    class="group-table-container"
+                                                    data="[[item.data.comparePairProvider]]"
+                                                    columns='[{"headerText": "Compar Pair Name",
+                                                                "field": "comparePairName",
+                                                                "id": "comparePairName"},
+                                                            {"headerText": "Source Table",
+                                                                "field": "srcTable",
+                                                                "id": "srcTable"},
+                                                            {"headerText": "Target Table",
+                                                                "field": "tgtTable",
+                                                                "id": "tgtTable"}]'>
+                                                    <template slot="rowTemplate" data-oj-as="row">
+                                                        <tr>
+                                                            <td><oj-bind-text value="[[row.data.comparePairName]]"></oj-bind-text></td>
+                                                            <td><oj-bind-text value="[[row.data.srcTable]]"></oj-bind-text></td>
+                                                            <td><oj-bind-text value="[[row.data.tgtTable]]"></oj-bind-text></td>
+                                                        </tr>
+                                                    </template>
+                                                </oj-table>
+                                            </div>
+                                        </oj-collapsible>
+                                    </template>
+                                </oj-bind-for-each>
+                            </oj-accordion>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="createJob" style="display: none;">
+        <oj-validation-group id="JobAddValidator" role="group" valid="{{jobValid}}" aria-labelledby="grouplabelid">
+            <oj-form-layout max-columns="3" direction="row">
+                <oj-input-text 
+                    value="{{jobName}}" 
+                    label-hint="Name" 
+                    required="true"
+                    on-oj-before-input="blockSpace"
+                    validators="[[noSpaceValidator]]">
+                </oj-input-text>
+                <oj-text-area
+                    value="{{jobDescription}}"
+                    label-hint="Description"
+                    required="true"
+                    rows="2"></oj-text-area>
+                <oj-select-single
+                    id="profile_id"
+                    label-hint="Profile"
+                    value="{{jobProfileId}}"
+                    required="true"
+                    data="[[profilesDp]]"
+                    required="true"></oj-select-single>
+            </oj-form-layout>
+        </oj-validation-group>
+
+        <h6>Select Groups</h6>
+        <oj-table
+            id="table"
+            style="width: 100%;"
+            aria-label="Groups Table"
+            accessibility.row-header="groupName"
+            class="group-table-container"
+            data="[[groupProvider]]"
+            selected="{{selectedItems}}"
+            selection-mode='{"row": "multiple", "column": "none"}'
+            scroll-policy="loadMoreOnScroll"
+            scroll-policy-options='{"fetchSize": 10}'
+            on-selected-changed="[[selectedChangedListener]]"
+            columns='[{"headerText": "Group Name",
+                        "field": "groupName",
+                        "id": "groupName"},
+                    {"headerText": "Description",
+                        "field": "description",
+                        "id": "description"},
+                    {"headerText": "Source Connection",
+                        "field": "sourceConnection",
+                        "id": "sourceConnection"},
+                    {"headerText": "Target Connection",
+                        "field": "targetConnection",
+                        "id": "targetConnection"}]'>
+            <template slot="rowTemplate" data-oj-as="row">
+                <tr>
+                    <td><oj-bind-text value="[[row.data.name]]"></oj-bind-text></td>
+                    <td><oj-bind-text value="[[row.data.description]]"></oj-bind-text></td>
+                    <td><oj-bind-text value="[[row.data.sourceConnection.name]]"></oj-bind-text></td>
+                    <td><oj-bind-text value="[[row.data.targetConnection.name]]"></oj-bind-text></td>
+                </tr>
+            </template>
+        </oj-table>
+        <div class="oj-flex oj-sm-justify-content-flex-end oj-sm-align-items-center" style="padding: 20px 10px;">
+            <oj-button id="button1" on-oj-action="{{addJob}}" style="margin-right: 10px;">Add Job</oj-button>
+            <oj-button id="button1" on-oj-action="{{cancelAddJob}}">Cancel</oj-button>
+        </div>
+    </div>
+
+    <oj-popup id="popup2" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <oj-progress-circle
+                aria-labelledby="indetLabel mdLabel"
+                size="md"
+                value="-1"></oj-progress-circle>            
+        </div>
+    </oj-popup>
+
+    <oj-messages
+        class="oj-color-invert"
+        messages="[[messagesDataprovider]]"
+        position="{}"
+        display="notification"
+        display-options.category="none"></oj-messages>
+
+</div>

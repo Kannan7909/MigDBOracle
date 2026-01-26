@@ -3,8 +3,8 @@ function ( ko,ModuleAnimations,moduleUtils) {
     class AgentViewModel {
         constructor(context){
             function resolveVVM(name, moduleConfig) {
-                var viewPath = name !== 'oj:blank' ? 'views/veridata/' + name + '.html' : null;
-                var modelPath = name !== 'oj:blank' ? 'viewModels/veridata/' + name : null;
+                var viewPath = name !== 'oj:blank' ? 'views/comparePad/' + name + '.html' : null;
+                var modelPath = name !== 'oj:blank' ? 'viewModels/comparePad/' + name : null;
                 var masterPromise = Promise.all([
                     moduleUtils.createView({'viewPath':viewPath}),
                     moduleUtils.createViewModel({'viewModelPath':modelPath,params: { DepName : context.routerState.detail.dep_url}})

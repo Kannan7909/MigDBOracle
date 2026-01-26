@@ -1,0 +1,126 @@
+<h6 class="demo-center-items oj-typography-heading-xl oj-sm-margin-4x-top">Compare Pad Agent Groups</h6>
+
+<div class="oj-panel oj-flex-item oj-sm-margin-4x-bottom oj-xl-margin-10x oj-xl-padding-10x oj-lg-margin-7x oj-lg-padding-7x oj-md-margin-4x oj-md-padding-4x oj-sm-margin-1x oj-sm-padding-1x">
+    <div class="oj-flex oj-sm-align-items-center oj-sm-justify-content-flex-end">
+        <oj-button on-oj-action="[[openAddConnectionListener]]">Add Agent Group</oj-button>
+    </div>
+    <oj-table
+        id="table"
+        aria-label="Task Table"
+        accessibility.row-header="name"
+        data="[[groupsDataProvider]]"
+        selection-mode.row="single"
+        columns-default.sortable="disabled"
+        style="width: 100%;"
+        columns='[{"headerText": "Name", "id": "name", "sortable": "enabled", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Description", "id": "description", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Created On", "id": "created_on", 
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal ", "minWidth":"8rem"},
+                    {"headerText": "Last Updated On", "id": "last_updated_on", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Source Connection", "id": "sourceConnection", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": ""},
+                    {"headerText": "Target Connection", "id": "targetConnection", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": ""},
+                    {"headerText": "Actions", "headerClassName": "oj-helper-text-align-center",
+                    "className": " oj-sm-padding-0-vertical",
+                    "id": "action", "minWidth":"8rem"}]'
+        class="demo-table-container">
+        <template slot="rowTemplate" data-oj-as="row">
+            <tr>
+                <td><oj-bind-text value="[[row.data.name]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.description]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.createdOn]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.updatedOn]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.sourceConnectionName]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.targetConnectionName]]"></oj-bind-text></td>
+                <td>
+                    <!-- <oj-button
+                        on-oj-action="[[() => editConnection(row.data.id)]]"
+                        class="oj-button-sm"
+                        display="icons"
+                        chroming="borderless"
+                        data-oj-clickthrough="disabled">
+                        <span slot="startIcon" class="fa fa-edit"></span>
+                    </oj-button> -->
+                    <oj-button
+                        on-oj-action="[[() => deleteGroup(row.data.id)]]"
+                        class="oj-button-sm"
+                        display="icons"
+                        chroming="borderless"   
+                        data-oj-clickthrough="disabled">
+                        <span slot="startIcon" class="fa fa-trash"></span>
+                    </oj-button>
+                </td>
+            </tr>
+        </template>
+    </oj-table>
+    <oj-dialog id="popup1" dialog-title="Compare Pair Details" cancel-behavior="[[currentCancelBehaviorOpt]]">        
+        <div slot="body">
+            <oj-validation-group id="AgentAddValidator" role="group" valid="{{agentValid}}" aria-labelledby="grouplabelid">
+                <oj-form-layout id="form-agent-db" direction="row" max-columns="2">
+                    <oj-input-text
+                        id="group_name"
+                        label-hint="Group Name"
+                        required="true"
+                        value="{{group_name}}"></oj-input-text>
+                    <oj-text-area
+                        value="{{group_description}}"
+                        label-hint="Description"
+                        rows="2"></oj-text-area>
+                    <oj-select-single
+                        id="sourceConnectionId"
+                        label-hint="Source Conection"
+                        value="{{sourceConnectionId}}"
+                        data="[[connectionsDp]]"
+                        required="true"></oj-select-single>
+                    <oj-select-single
+                        id="targetConnectionId"
+                        label-hint="Target Connection"
+                        value="{{targetConnectionId}}"
+                        data="[[connectionsDp]]"
+                        required="true"></oj-select-single>
+                </oj-form-layout>
+            </oj-validation-group>
+            <div slot="footer"  style="display: flex; justify-content: flex-end;">
+                <oj-button
+                    id="add"
+                    slot="value"
+                    on-oj-action="[[addGroups]]">
+                    Add
+                </oj-button>
+            </div>
+        </div>
+    </oj-dialog>
+
+    <oj-popup id="popup2" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <oj-progress-circle
+                aria-labelledby="indetLabel mdLabel"
+                size="md"
+                value="-1"></oj-progress-circle>            
+        </div>
+    </oj-popup>
+
+    <oj-dialog id="deleteConfirmation" dialog-title="Delete Group" aria-describedby="deleteDesc">
+        <div slot="body">
+            <p id="deleteDesc">
+                Are you sure you want to delete this Group?
+            </p>
+        </div>
+        <div slot="footer">
+            <oj-button id="cancelButton" on-oj-action="[[cancelDeleteConfirmation]]">Cancel</oj-button>
+            <oj-button id="deleteButton" on-oj-action="[[removeGroup]]">Delete</oj-button>
+        </div>
+    </oj-dialog>
+</div>

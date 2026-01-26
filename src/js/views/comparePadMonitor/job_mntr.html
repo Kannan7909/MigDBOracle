@@ -1,0 +1,170 @@
+<h6 class="demo-center-items oj-typography-heading-xl oj-sm-margin-4x-top">Job Statistics</h6>
+
+<div class="oj-panel oj-flex-item oj-sm-margin-4x-bottom oj-xl-margin-10x oj-xl-padding-10x oj-lg-margin-7x oj-lg-padding-7x oj-md-margin-4x oj-md-padding-4x oj-sm-margin-1x oj-sm-padding-1x">    
+    <oj-table
+        id="table"
+        aria-label="Job Statistics Table"
+        accessibility.row-header="name"
+        data="[[jobStatisticsDataProvider]]"
+        selection-mode.row="single"
+        columns-default.sortable="disabled"        
+        style="width: 100%;"
+        columns='[
+                {"headerText":"Comparison Status","field":"status",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Repair Status","field":"repairStatus",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Name","field":"jobName", 
+                    "minWidth":"8rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Start Time","field":"startTime",
+                    "minWidth":"8rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"End Time","field":"endTime",
+                    "minWidth":"8rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},                
+                {"headerText":"Run Duration","field":"runDurationCalculated",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Compare Pairs Total","field":"comparePairsTotal",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Out-of-Sync-Compare-Pairs","field":"comparePairsWithOOS",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Failed Compare Pairs","field":"failedComparePairs",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Cancelled Compare Pairs","field":"comparePairsCancelled",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                {"headerText":"Action","field":"action",
+                    "minWidth":"4rem",
+                    "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "}               
+            ]'
+        class="demo-table-container">
+        <template slot="rowTemplate" data-oj-as="row">
+            <tr>
+                <td>
+                    <oj-bind-if test="[[row.data.status === 'FAILED']]">
+                        <span class="oj-badge oj-badge-danger">
+                            <oj-bind-text value="[[row.data.status]]"></oj-bind-text>
+                        </span>
+                    </oj-bind-if>
+                    <oj-bind-if test="[[row.data.status === 'INSYNC']]">
+                        <span class="oj-badge oj-badge-success">
+                            <oj-bind-text value="[[row.data.status]]"></oj-bind-text>
+                        </span>
+                    </oj-bind-if>
+                    <oj-bind-if test="[[row.data.status === 'OUTOFSYNC']]">
+                        <span class="oj-badge oj-badge-warning">
+                            <oj-bind-text value="[[row.data.status]]"></oj-bind-text>
+                        </span>
+                    </oj-bind-if>
+                </td>
+                <td>
+                    <oj-bind-if test="[[row.data.repairStatus === 'ERRORS']]">
+                        <span class="oj-badge oj-badge-danger">
+                            <oj-bind-text value="[[row.data.repairStatus]]"></oj-bind-text>
+                        </span>
+                    </oj-bind-if>
+                    <oj-bind-if test="[[row.data.repairStatus === 'INSYNC']]">
+                        <span class="oj-badge oj-badge-success">
+                            <oj-bind-text value="[[row.data.repairStatus]]"></oj-bind-text>
+                        </span>
+                    </oj-bind-if>
+                    <oj-bind-if test="[[row.data.repairStatus === 'OUTOFSYNC']]">
+                        <span class="oj-badge oj-badge-warning">
+                            <oj-bind-text value="[[row.data.repairStatus]]"></oj-bind-text>
+                        </span>
+                    </oj-bind-if>
+                </td>
+                <td><oj-bind-text value="[[row.data.jobName]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.startTimeFormatted || '-']]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.endTimeFormatted || '-']]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.runDurationCalculated]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsTotal]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsWithOOS]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsWithErrors]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsCancelled]]"></oj-bind-text></td>
+                <td>
+                    <oj-button id="action" on-click="[[ (event) => jobAction(event, row.data) ]]">
+                        Repair
+                    </oj-button>
+                </td>
+            </tr>
+        </template>
+    </oj-table>
+    
+    <oj-popup id="popup2" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <oj-progress-circle
+                aria-labelledby="indetLabel mdLabel"
+                size="md"
+                value="-1"></oj-progress-circle>            
+        </div>
+    </oj-popup>
+
+    <oj-messages
+        class="oj-color-invert"
+        messages="[[messagesDataprovider]]"
+        position="{}"
+        display="notification"
+        display-options.category="none"></oj-messages>
+
+    <oj-dialog id="popup1" dialog-title="Connection Details" cancel-behavior="[[currentCancelBehaviorOpt]]">        
+        <div slot="body">
+            <oj-validation-group id="repairValidator" role="group" valid="{{repairValid}}" aria-labelledby="grouplabelid">
+                <oj-form-layout id="form-agent-db" direction="row" max-columns="2">
+                    <oj-input-text
+                        id="repair_user"
+                        label-hint="Repair User"
+                        required="true"
+                        value="{{repairUser}}"></oj-input-text>
+                    <oj-input-text
+                        id="repair_password"
+                        label-hint="Repair Password"
+                        required="true"
+                        value="{{repairPassword}}"></oj-input-text>
+                    <oj-input-text
+                        id="repair_status"
+                        label-hint="Repair Status"
+                        required="true"
+                        value="{{repairStatus}}"></oj-input-text>
+                    <oj-input-text
+                        id="operation_type"
+                        label-hint="Operation Type"
+                        required="true"
+                        value="{{operationType}}"></oj-input-text>
+                    <oj-input-text
+                        id="cpId"
+                        label-hint="Compare Pair Ids"
+                        required="true"
+                        value="{{cpId}}"></oj-input-text>
+                    <oj-text-area
+                        value="{{rowIds}}"
+                        label-hint="Row Ids"
+                        rows="2"></oj-text-area>
+                </oj-form-layout>
+            </oj-validation-group>
+            <div slot="footer"  style="display: flex; justify-content: flex-end;">
+                <oj-button
+                    id="add"
+                    slot="value"
+                    on-oj-action="[[repair]]">
+                    Repair
+                </oj-button>
+                <oj-button
+                    id="add"
+                    slot="value"
+                    on-oj-action="[[closeRepair]]">
+                    Cancel
+                </oj-button>
+            </div>
+        </div>
+    </oj-dialog>
+</div>

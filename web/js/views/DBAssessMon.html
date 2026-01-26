@@ -1,73 +1,128 @@
-<!-- Oracle JET View for Migration Assessment -->
 <div class="oj-flex oj-sm-flex-direction-column" style="padding: 20px;">
-  
-  <!-- Header -->
-      <!-- Progress Bar -->
-       <div class="oj-flex-item" data-bind="visible: currentView() != 'results'">
-        <oj-panel>
+  <div class="oj-flex-item" data-bind="visible: currentView() != 'results'">
+    <div class="oj-panel">
       <div  style="margin-top: 20px;">
         <oj-progress-bar value="-1"></oj-progress-bar>
         <p class="oj-typography-body-sm">Analyzing database configuration and compatibility...</p>
       </div>
-    </oj-panel>
+    </div>
   </div>
-  </div>
-  
+</div>
 
   <!-- Results View -->
-  <div class="oj-flex-item" data-bind="visible: currentView() === 'results'">
+<div class="oj-flex-item" data-bind="visible: currentView() === 'results'">
+  <oj-select-single
+    id="select1"
+    label-hint="Select Assessment"
+    label-edge="inside"
+    class="oj-form-control-max-width-md"
+    on-oj-value-action="[[assessmentChangeActionHandler]]"
+    data="[[assesmentListDP]]"
+    value="{{AssessmentID}}"
+    style="margin-bottom: 20px;"></oj-select-single>
+  
+  <oj-c-card-view
+    data="[[kpiDP]]"
+    class="oj-sm-margin-4x-bottom"
+    selection-mode="none"
+    columns="4">
     
-<oj-c-card-view
-  data="[[kpiDP]]"
-  class="oj-sm-margin-4x-bottom"
-  selection-mode="none"
-  columns="4">
-  
-  <template slot="itemTemplate" data-oj-as="item">
-    <div class="oj-panel oj-sm-padding-4x kpi-card" data-bind="css: item.data.styleClass">
-      <div class="kpi-value">
-        <oj-bind-text value="[[item.data.value]]"></oj-bind-text>
+    <template slot="itemTemplate" data-oj-as="item">
+      <div class="oj-panel oj-sm-padding-4x kpi-card" data-bind="css: item.data.styleClass">
+        <div :class="[[item.data.styleClass]]">
+          <div class="kpi-value">
+            <oj-bind-text value="[[item.data.value]]"></oj-bind-text>
+          </div>
+          <div class="kpi-label">
+            <oj-bind-text value="[[item.data.label]]"></oj-bind-text>
+          </div>
+        </div>
       </div>
-      <div class="kpi-label">
-        <oj-bind-text value="[[item.data.label]]"></oj-bind-text>
-      </div>
-    </div>
-  </template>
+    </template>    
+  </oj-c-card-view>
   
-</oj-c-card-view>
+  <hr>
 
 <h4>Source Database Tablespaces</h4>
-<oj-table id="tsmetrics"
-          aria-label="Source Database Tablespaces"
-          data="[[tablespaceDP]]"
-          class="oj-sm-margin-2x-top">
-  <template slot="columns">
-    <oj-table-column header-text="Tablespace Name" sort-order="ascending" field="tablespace"></oj-table-column>
-    <oj-table-column header-text="Size (GB)" field="size_gb"></oj-table-column>
+<oj-table
+  id="table"
+  aria-label="Source Database Tablespaces"
+  accessibility.row-header="name"
+  data="[[tablespaceDP]]"
+  columns-default.sortable="disabled"
+  layout="fixed"
+  columns='[{"headerText": "Tablespace",
+              "id": "tablespace",
+              "sortable": "enabled",
+              "minWidth":"8rem"},
+            {"headerText": "Size (GB)",
+              "id": "size_gb"}]'
+  class="demo-table-container">
+  <template slot="rowTemplate" data-oj-as="row">
+    <tr>
+      <td>
+        <oj-bind-text value="[[row.data.tablespace]]"></oj-bind-text>
+      </td>
+      <td>
+        <oj-bind-text value="[[row.data.size_gb]]"></oj-bind-text>
+      </td>
+    </tr>
   </template>
 </oj-table>
 
-
+<hr>
 <!-- Recommended RDS Instance Table -->
 <h4>Recommended RDS Instances</h4>
-<oj-table id="rdsTable"
-          aria-label="Recommended RDS Instances"
-          data="[[recommendedRdsDP]]"
-          class="oj-sm-margin-2x-top">
-  <template slot="columns">
-    <oj-table-column header-text="Instance Class" sort-order="ascending" field="instance_class"></oj-table-column>
-    <oj-table-column header-text="vCPUs" field="vcpus"></oj-table-column>
-    <oj-table-column header-text="Memory (GB)" field="memory_gb"></oj-table-column>
-    <oj-table-column header-text="Network" field="network_performance"></oj-table-column>
-    <oj-table-column header-text="Max IOPS" field="max_iops"></oj-table-column>
-    <oj-table-column header-text="Estimated Monthly Cost $" field="estimated_monthly_cost"></oj-table-column>
+<oj-table
+  id="table"
+  aria-label="Recommended RDS Instances"
+  accessibility.row-header="name"
+  data="[[recommendedRdsDP]]"
+  columns-default.sortable="disabled"
+  layout="fixed"
+  columns='[{"headerText": "Instance Class",
+              "id": "instance_class",
+              "sortable": "enabled",
+              "minWidth":"8rem"},
+            {"headerText": "vCPUs",
+              "id": "vcpus"},
+            {"headerText": "Memory (GB)",
+              "id": "memory_gb"},
+            {"headerText": "Network",
+              "id": "network_performance",
+              "minWidth":"12rem"},
+            {"headerText": "Max IOPS",
+              "id": "max_iops"},
+            {"headerText": "Estimated Monthly Cost $",
+              "id": "estimated_monthly_cost"}]'
+  class="demo-table-container">
+  <template slot="rowTemplate" data-oj-as="row">
+    <tr>
+      <td>
+        <oj-bind-text value="[[row.data.instance_class]]"></oj-bind-text>
+      </td>
+      <td>
+        <oj-bind-text value="[[row.data.vcpus]]"></oj-bind-text>
+      </td>
+      <td>
+        <oj-bind-text value="[[row.data.memory_gb]]"></oj-bind-text>
+      </td>
+      <td>
+        <oj-bind-text value="[[row.data.network_performance]]"></oj-bind-text>
+      </td>
+      <td>
+        <oj-bind-text value="[[row.data.max_iops]]"></oj-bind-text>
+      </td>
+      <td>
+        <oj-bind-text value="[[row.data.estimated_monthly_cost]]"></oj-bind-text>
+      </td>
+    </tr>
   </template>
 </oj-table>
 
-
- <div class="oj-flex-item oj-sm-flex-1">
+  <div class="oj-flex-item oj-sm-flex-1">
     <!-- Database Metrics -->
-    <oj-panel >
+    <div class="oj-panel">
       <h2 class="oj-typography-heading-md">Database Information</h2>
       <oj-table 
         data="[[metricsDataProvider]]"
@@ -76,33 +131,38 @@
           {"headerText": "Value", "field": "value"}
         ]'>
       </oj-table>
-    </oj-panel>
+    </div>
+  </div>
+  <hr>
 </div>
-    <!-- Compatibility Chart -->
- <div class="oj-flex-item oj-sm-flex-1">
-
-  <h2 class="oj-typography-heading-md">Feature Compatibility Overview</h2>
-  <oj-chart
-   id="barChart"
-    type="bar"
-    data="[[compatibilityDataProvider]]"
-                  animation-on-display="auto"
-              animation-on-data-change="auto"
-              hover-behavior="dim">
-                  <template slot="itemTemplate" data-oj-as="item">
-                <oj-chart-item
-                  value="[[item.data.value]]"
-                  group-id="[[ [item.data.group] ]]"
-                  series-id="[[item.data.series]]"></oj-chart-item>
-              </template>
-        
-  </oj-chart>
-
-
-</div>
-
-    <!-- Features Table -->
-    <oj-panel class="oj-panel-shadow-sm" style="margin-bottom: 20px; padding: 20px;">
+<oj-bind-if test="[[currentView() === 'results']]">
+  <!-- Compatibility Chart -->
+  <div class="oj-flex-item oj-sm-flex-1">
+    <h2 class="oj-typography-heading-md">Feature Compatibility Overview</h2>
+     <div id="chart-container">
+      <oj-chart
+        id="barChart"
+        type="bar"
+        orientation="vertical"
+        stack="off"
+        data="[[compatibilityDataProvider]]"
+        animation-on-display="auto"
+        animation-on-data-change="auto"
+        hover-behavior="dim">
+        <template slot="itemTemplate" data-oj-as="item">
+          <oj-chart-item
+            value="[[item.data.value]]"
+            group-id="[[ [item.data.group] ]]"
+            series-id="[[item.data.series]]"></oj-chart-item>
+        </template>
+      </oj-chart>
+    </div>
+  </div>
+  </oj-bind-if>
+  <div class="oj-flex-item" data-bind="visible: currentView() === 'results'">
+  <!-- Features Table -->
+  <div class="oj-panel" style="margin-bottom: 20px; padding: 20px;">
+    <div class="oj-flex oj-sm-flex-items-initial oj-sm-justify-content-space-between" style="width: 100%;">
       <h2 class="oj-typography-heading-md">Feature Compatibility Analysis</h2>
       <oj-button 
         chroming="outlined" 
@@ -110,26 +170,26 @@
         style="margin: 10px 0;">
         Get Detailed Analysis
       </oj-button>
-     <oj-table 
-  data="[[featuresDataProvider]]"
-  columns='[
-    {"headerText": "Feature", "field": "feature"},
-    {"headerText": "Count", "field": "count"},
-    {"headerText": "Status", "field": "status"},
-    {"headerText": "Action Required", "field": "action"}
-  ]'
-  style="margin-top: 15px;">
+    </div>    
+    <oj-table 
+      data="[[featuresDataProvider]]"
+      columns='[
+        {"headerText": "Feature", "field": "feature"},
+        {"headerText": "Count", "field": "count"},
+        {"headerText": "Status", "field": "status"},
+        {"headerText": "Action Required", "field": "action"}
+      ]'
+      style="margin-top: 15px;">
 
-  <template slot="statusTemplate" data-oj-as="row">
-    <oj-bind-text value="[[row.data.status]]"></oj-bind-text>
-  </template>
+      <template slot="statusTemplate" data-oj-as="row">
+        <oj-bind-text value="[[row.data.status]]"></oj-bind-text>
+      </template>
 
-</oj-table>
-
-    </oj-panel>
+    </oj-table>
+  </div>
 
     <!-- Schemas Table -->
-    <oj-panel class="oj-panel-shadow-sm" style="margin-bottom: 20px; padding: 20px;">
+    <div class="oj-panel" style="margin-bottom: 20px; padding: 20px;">
       <h2 class="oj-typography-heading-md">Schema Analysis</h2>
       <oj-table 
         data="[[schemasDataProvider]]"
@@ -141,10 +201,10 @@
         ]'
         style="margin-top: 15px;">
       </oj-table>
-    </oj-panel>
+    </div>
 
     <!-- Blockers Table (if any) -->
-    <oj-panel class="oj-panel-shadow-sm" style="margin-bottom: 20px; padding: 20px;" >
+    <div class="oj-panel" style="margin-bottom: 20px; padding: 20px;">
       <h2 class="oj-typography-heading-md" style="color: #dc3545;">Migration Blockers</h2>
       <oj-table 
         data="[[blockersDataProvider]]"
@@ -155,20 +215,45 @@
         ]'
         style="margin-top: 15px;">
       </oj-table>
-    </oj-panel>
+    </div>
 
     <!-- Recommendations -->
-    <oj-panel class="oj-panel-shadow-sm" style="margin-bottom: 20px; padding: 20px;">
+    <div class="oj-panel" style="margin-bottom: 20px; padding: 20px;">
       <h2 class="oj-typography-heading-md">RDS Recommendations</h2>
       <div style="margin-top: 15px;" >
         <oj-table
+          id="table"
+          aria-label="Recommended RDS Instances"
+          accessibility.row-header="name"
+          data="[[costSummaryDP]]"
+          columns-default.sortable="disabled"
+          layout="fixed"
+          columns='[{"headerText": "Attribute",
+                      "id": "Attribute",
+                      "sortable": "enabled",
+                      "minWidth":"8rem"},
+                    {"headerText": "Value",
+                      "id": "Value"}]'
+          class="demo-table-container">
+          <template slot="rowTemplate" data-oj-as="row">
+            <tr>
+              <td>
+                <oj-bind-text value="[[row.data.label]]"></oj-bind-text>
+              </td>
+              <td>
+                <oj-bind-text value="[[row.data.value]]"></oj-bind-text>
+              </td>
+            </tr>
+          </template>
+        </oj-table>
+        <!-- <oj-table
           id="costSummaryTable"
           data="[[costSummaryDP]]"
           columns="[[columns]]"
           display="grid"
           horizontal-grid-visible="enabled"
           vertical-grid-visible="enabled">
-        </oj-table>
+        </oj-table> -->
 
       </div>
       
@@ -178,10 +263,10 @@
         style="margin-top: 15px;">
         Get Detailed Metrics
       </oj-button>
-    </oj-panel>
+    </div>
 
     <!-- Export Buttons -->
-    <oj-panel class="oj-panel-shadow-sm" style="padding: 20px; text-align: center;">
+    <div class="oj-panel" style="margin-bottom: 20px; padding: 20px;">
       <h2 class="oj-typography-heading-md">Export Reports</h2>
       <div style="margin-top: 15px;">
         <oj-button 
@@ -197,13 +282,12 @@
           <span class="oj-ux-ico-download"></span> Export Excel
         </oj-button>
       </div>
-    </oj-panel>
-
+    </div>
   </div>
 
   <!-- Assessments List View -->
   <div class="oj-flex-item" data-bind="visible: currentView() === 'assessments'">
-    <oj-panel class="oj-panel-shadow-sm" style="padding: 20px;">
+    <div class="oj-panel" style="padding: 20px;">
       <h2 class="oj-typography-heading-md">Previous Assessments</h2>
       
       <oj-table 
@@ -234,7 +318,7 @@
           </oj-button>
         </template>
       </oj-table>
-    </oj-panel>
+    </div>
   </div>
 
 </div>

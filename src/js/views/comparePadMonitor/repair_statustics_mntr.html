@@ -1,0 +1,80 @@
+<h6 class="demo-center-items oj-typography-heading-xl oj-sm-margin-4x-top">Repair Statistics</h6>
+
+<div class="oj-panel oj-flex-item oj-sm-margin-4x-bottom oj-xl-margin-10x oj-xl-padding-10x oj-lg-margin-7x oj-lg-padding-7x oj-md-margin-4x oj-md-padding-4x oj-sm-margin-1x oj-sm-padding-1x">
+    <oj-table
+        id="table"
+        aria-label="Repair Jobs Table"
+        accessibility.row-header="name"
+        data="[[repairJobsDataProvider]]"
+        selection-mode.row="single"
+        columns-default.sortable="disabled"        
+        style="width: 100%;"
+        columns='[
+                    {"headerText": "Repair Status", "id": "repair_status", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Name", "id": "description", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Start Time", "id": "created_on", 
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal ", "minWidth":"8rem"},
+                    {"headerText": "End Time", "id": "last_updated_on", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Run Duration", "id": "run_duration", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Processed Compare Pairs", "id": "processed_compare_pairs", "sortable": "enabled", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},                     
+                    {"headerText": "Repaired Compare Pairs", "headerClassName": "oj-helper-text-align-center",
+                        "className": " oj-sm-padding-0-vertical", "id": "repaired_compare_pairs", "minWidth":"8rem"},
+                    {"headerText": "Compare Pairs with Warnings", "id": "compare_pairs_with_warnings", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Failed Compare Pairs", "id": "failed_compare_pairs", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Cancelled Compare Pairs", "id": "cancelled_compare_pairs", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "}]'
+        class="demo-table-container">
+        <template slot="rowTemplate" data-oj-as="row">
+            <tr>
+                <td>
+                    <span class="oj-badge oj-badge-danger">
+                        <oj-bind-text value="[[row.data.repairStatus]]"></oj-bind-text>
+                    </span>
+                </td>
+                <td><oj-bind-text value="[[row.data.name]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.startFormatted]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.endFormatted]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.runDurationCalculated]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.processedComparePairs]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsRepaired]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsWithWarnings]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsWithErrors]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.comparePairsCancelled]]"></oj-bind-text></td>
+            </tr>
+        </template>
+    </oj-table>
+    
+    <oj-popup id="popup2" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <oj-progress-circle
+                aria-labelledby="indetLabel mdLabel"
+                size="md"
+                value="-1"></oj-progress-circle>            
+        </div>
+    </oj-popup>
+
+    <oj-messages
+        class="oj-color-invert"
+        messages="[[messagesDataprovider]]"
+        position="{}"
+        display="notification"
+        display-options.category="none"></oj-messages>
+</div>

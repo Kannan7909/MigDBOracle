@@ -1,9 +1,9 @@
 define([ 'ojs/ojoffcanvas' , 'knockout', 'ojs/ojmodule-element-utils', 'ojs/ojresponsiveutils', 'ojs/ojresponsiveknockoututils', 
          'ojs/ojcorerouter', 'ojs/ojmodulerouter-adapter', 'ojs/ojknockoutrouteradapter', 'ojs/ojurlparamadapter', 
-         'ojs/ojarraydataprovider', 'ojs/ojknockouttemplateutils', 'ojs/ojmodule-element','ojs/ojmodule-element-utils','ojs/ojknockout' ,'ojs/ojbutton',
+         'ojs/ojarraydataprovider', "ojs/ojarraytreedataprovider", 'ojs/ojknockouttemplateutils', 'ojs/ojmodule-element','ojs/ojmodule-element-utils','ojs/ojknockout' ,'ojs/ojbutton',
          'ojs/ojdialog','ojs/ojselectsingle'],
   function( OffcanvasUtils , ko , moduleUtils, ResponsiveUtils, ResponsiveKnockoutUtils, CoreRouter, ModuleRouterAdapter,
-    KnockoutRouterAdapter, UrlParamAdapter, ArrayDataProvider, KnockoutTemplateUtils  ) {
+    KnockoutRouterAdapter, UrlParamAdapter, ArrayDataProvider, ArrayTreeDataProvider, KnockoutTemplateUtils  ) {
      function ControllerViewModel() {
         var self = this;
 
@@ -59,20 +59,66 @@ define([ 'ojs/ojoffcanvas' , 'knockout', 'ojs/ojmodule-element-utils', 'ojs/ojre
        { path: 'initmon', detail : {label: 'Hetro Initial Load Monitor',iconClass: 'oj-navigationlist-item-icon fas fa-sync-alt',dep_url : self.onepDepUrl} }, 
        { path: 'expdp', detail : {label: 'Homogeneous Initial Load',iconClass: 'oj-navigationlist-item-icon fa fa-cloud-upload',dep_url : self.onepDepUrl} },
        { path: 'expinitmon', detail : {label: 'Homo Initial Load Monitor',iconClass: 'oj-navigationlist-item-icon fas fa-sync-alt',dep_url : self.onepDepUrl} }, 
+       { path: 'migrate', detail : {label: 'Analyze Objects',iconClass: 'oj-navigationlist-item-icon demo-icon-font-24 demo-chart-icon-24 font15',dep_url : self.onepDepUrl} }, 
        { path: 'dumplog', detail : {label: 'Analyze Trails',iconClass: 'oj-navigationlist-item-icon demo-icon-font-24 demo-chart-icon-24 font15',dep_url : self.onepDepUrl} }, 
        { path: 'ggadmin', detail : {label: 'Setup',iconClass: 'oj-navigationlist-item-icon fa fa-cogs',dep_url : self.onepDepUrl} }, 
+       { path: 'agent', detail : {label: 'Agent',iconClass: 'oj-navigationlist-item-icon fa fa-file-code-o',dep_url : self.onepDepUrl} },
+       { path: 'comparePadMonitor', detail : {label: 'Compare Pad Monitor',iconClass: 'oj-navigationlist-item-icon fa fa-file-code-o',dep_url : self.onepDepUrl} },
        { path: 'tshoot', detail : {label: 'Troubleshoot',iconClass: 'oj-navigationlist-item-icon fa fa-search',dep_url : self.onepDepUrl} }, 
        { path: 'logfile', detail : {label: 'LogFile',iconClass: 'oj-navigationlist-item-icon fas fa-file-alt',dep_url : self.onepDepUrl} },
        { path: 'DBAssessment', detail : {label: 'Migration Assessment',iconClass: 'oj-navigationlist-item-icon fas fa-file-alt',dep_url : self.onepDepUrl} },
        { path: 'DBAssessMon', detail : {label: 'Migration Assessment Monitor',iconClass: 'oj-navigationlist-item-icon fas fa-file-alt',dep_url : self.onepDepUrl} }
       ];
 
-      // Router setup
+      var navMenu = [
+        { name: "processMon", id: "processMon", icons: "oj-navigationlist-item-icon demo-icon-font-24 demo-chart-icon-24", path: "processMon", dep_url: self.onepDepUrl },
 
+        { name: "Dashboard", id: "dashboard", icons: "fa fa-tachometer oj-navigationlist-item-icon", path: "dashboard", dep_url: self.onepDepUrl },
+        { name: "Dataflow", id: "dataflow", icons: "oj-navigationlist-item-icon fa fa-random", path: "dataflow", dep_url: self.onepDepUrl },
+        { name: "Manage", id: "manage", icons: "oj-navigationlist-item-icon fa fa-wrench", path: "manage", dep_url: self.onepDepUrl },
+        { name: "Monitor", id: "monitor", icons: "oj-navigationlist-item-icon fa fa-area-chart", path: "monitor", dep_url: self.onepDepUrl },
+        { name: "Designer", id: "Designer", icons: "oj-navigationlist-item-icon fas fa-paint-brush", path: "Designer", dep_url: self.onepDepUrl },
+
+        { name: "Hetrogeneous Initial Load", id: "initial", icons: "oj-navigationlist-item-icon fa fa-cloud-upload", path: "initial", dep_url: self.onepDepUrl },
+        { name: "Hetro Initial Load Monitor", id: "initmon", icons: "oj-navigationlist-item-icon fas fa-sync-alt", path: "initmon", dep_url: self.onepDepUrl },
+        { name: "Homogeneous Initial Load", id: "expdp", icons: "oj-navigationlist-item-icon fa fa-cloud-upload", path: "expdp", dep_url: self.onepDepUrl },
+        { name: "Homo Initial Load Monitor", id: "expinitmon", icons: "oj-navigationlist-item-icon fas fa-sync-alt", path: "expinitmon", dep_url: self.onepDepUrl },
+
+        { name: "Analyze Objects", id: "migrate", icons: "oj-navigationlist-item-icon demo-icon-font-24 demo-chart-icon-24 font15", path: "migrate", dep_url: self.onepDepUrl },
+        { name: "Analyze Trails", id: "dumplog", icons: "oj-navigationlist-item-icon demo-icon-font-24 demo-chart-icon-24 font15", path: "dumplog", dep_url: self.onepDepUrl },
+
+        { name: "Setup", id: "ggadmin", icons: "oj-navigationlist-item-icon fa fa-cogs", path: "ggadmin", dep_url: self.onepDepUrl },
+        { name: "Troubleshoot", id: "tshoot", icons: "oj-navigationlist-item-icon fa fa-search", path: "tshoot", dep_url: self.onepDepUrl },
+        { name: "LogFile", id: "logfile", icons: "oj-navigationlist-item-icon fas fa-file-alt", path: "logfile", dep_url: self.onepDepUrl },
+
+        { name: "Migration Assessment", id: "DBAssessment", icons: "oj-navigationlist-item-icon fas fa-file-alt", path: "DBAssessment", dep_url: self.onepDepUrl },
+        // { name: "Migration Assessment Monitor", id: "DBAssessMon", icons: "oj-navigationlist-item-icon fas fa-file-alt", path: "DBAssessMon", dep_url: self.onepDepUrl },
+
+        
+        { name: "Compare Pad", id: "comparePad", icons: "oj-navigationlist-item-icon fa fa-file-code-o",
+          children: [
+            { name: "Configure", id: "agent", icons: "fa-solid fa-landmark", path: "agent", dep_url: self.onepDepUrl },
+            { name: "Monitor", id: "comparePadMonitor", icons: "fa-solid fa-landmark", path: "comparePadMonitor", dep_url: self.onepDepUrl }
+          ]
+        }
+      ];
+
+      
+      // Router setup
+      self.menuDataProvider = new ArrayTreeDataProvider(navMenu, {
+        keyAttributes: 'id'
+      });
       let router = new CoreRouter(navData, {
         urlAdapter: new UrlParamAdapter()
       });
       router.sync();
+
+      self.selectedItem = ko.observable('ggadmin');
+      self.goToPage = (e)=>{
+        if(e.currentTarget.id!=""){
+          router.go({path : e.currentTarget.id});
+        }
+      }
 
       self.moduleAdapter = new ModuleRouterAdapter(router);
 

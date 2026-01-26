@@ -1,0 +1,205 @@
+<style>
+    .results-container {
+        margin-top: 20px;
+    }
+    .oj-sm-padding {
+        padding: 8px;
+    }
+    .section-title {
+        font-size: 1.2em;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    .oj-table-wrapper {
+        margin-top: 10px;
+    }
+
+    .report-container {
+        max-height: 500px;
+        overflow: auto;
+        background-color: #111;
+        border-radius: 6px;
+        padding: 12px;
+    }
+
+    .report-text {
+        white-space: pre-wrap;   /* preserves formatting */
+        font-family: monospace;
+        font-size: 12px;
+        color: #e6e6e6;
+        line-height: 1.4;
+    }
+
+</style>
+
+<h6 class="demo-center-items oj-typography-heading-xl oj-sm-margin-4x-top">Run Monitor</h6>
+
+<div class="oj-panel oj-flex-item oj-sm-margin-4x-bottom oj-xl-margin-10x oj-xl-padding-10x oj-lg-margin-7x oj-lg-padding-7x oj-md-margin-4x oj-md-padding-4x oj-sm-margin-1x oj-sm-padding-1x">
+    <div class="oj-flex-item oj-sm-12 oj-md-12 summary-card">
+        <oj-select-single
+            id="function"
+            label-hint="Select Function"
+            label-edge="inside"
+            class="oj-form-control-max-width-md"
+            data="[[functionsDp]]"
+            on-value-changed="[[functnChangeAction]]"
+            value="{{functionName}}"></oj-select-single>
+        
+        <oj-bind-if test="[[showJobs]]">
+            <oj-select-single
+                id="job"
+                label-hint="Select Job"
+                label-edge="inside"
+                class="oj-form-control-max-width-md"
+                data="[[jobsDp]]"
+                on-value-changed="[[jobChangeAction]]"
+                value="{{jobId}}"></oj-select-single>
+        </oj-bind-if>
+
+        <oj-bind-if test="[[showComparePairs]]">
+            <oj-select-single
+                id="comparePair"
+                label-hint="Select Job"
+                label-edge="inside"
+                class="oj-form-control-max-width-md"
+                data="[[comparePairsDp]]"
+                on-value-changed="[[comparePairChangeAction]]"
+                value="{{comparePairId}}"></oj-select-single>
+        </oj-bind-if>        
+    </div>
+
+    <div class="results-container">
+        <oj-bind-if test="[[isOosVisible]]">
+            <div class="section-title">Out-of-Sync Rows</div>
+            <oj-table
+                id="oosTable"
+                data="[[oosDp]]"
+                aria-label="Out Of Sync Data"
+                style="width:100%"
+                columns='[
+                    {"headerText":"Row ID","field":"rowId"},
+                    {"headerText":"Operation","field":"operation"},
+                    {"headerText":"Repair Status","field":"repairStatus"},
+                    {"headerText":"Skipped","field":"skippedRow"},
+                    {"headerText":"Column","field":"columnName"},
+                    {"headerText":"Key Column","field":"keyCol"},
+                    {"headerText":"Source Value","field":"srcValue"},
+                    {"headerText":"Target Value","field":"tgtValue"}
+                ]'>
+            </oj-table>
+        </oj-bind-if>
+
+        <oj-bind-if test="[[isRepairDetailsVisible]]">
+            <div class="section-title">Repair Compare Details</div>
+            <oj-table
+                id="repairDetailsTable"
+                data="[[repairDetailsDp]]"
+                columns='[
+                {"headerText":"Compare Pair ID","field":"comparePairId"},
+                {"headerText":"Error Message","field":"errorMessage"},
+                {"headerText":"Status","field":"status"},
+                {"headerText":"Group","field":"grpName"}
+                ]'>
+            </oj-table>
+        </oj-bind-if>
+
+        <oj-bind-if test="[[isComparisonReportVisible]]">
+            <div class="section-title">Comparison Report</div>
+            <oj-accordion multiple="true" class="oj-sm-margin-4x-top">
+                <!-- ko foreach: comparisonReportData -->
+                <oj-collapsible>
+                    <h3 slot="header">
+                        <oj-bind-text value="[[name]]"></oj-bind-text>
+                    </h3>
+                    <div class="report-container">
+                        <pre class="report-text"><oj-bind-text value="[[content]]"></oj-bind-text></pre>
+                    </div>
+                </oj-collapsible>
+                <!-- /ko -->
+            </oj-accordion>
+        </oj-bind-if>
+
+        <oj-bind-if test="[[isRepairReportVisible]]">
+            <div class="section-title">Repair Report</div>
+            <oj-table
+                id="repairReportTable"
+                data="[[repairReportDp]]"
+                columns='[
+                {"headerText":"Group","field":"groupName"},
+                {"headerText":"Total Repaired","field":"totalRepaired"},
+                {"headerText":"Successful","field":"successfulCount"},
+                {"headerText":"Failed","field":"failedCount"}
+                ]'>
+            </oj-table>
+        </oj-bind-if>
+    </div>
+    <!-- <oj-table
+        id="table"
+        aria-label="Compare Pair Statistics Table"
+        accessibility.row-header="name"
+        data="[[comparePairStatisticsDP]]"
+        selection-mode.row="single"
+        columns-default.sortable="disabled"        
+        style="width: 100%;"
+        columns='[
+                    {"headerText": "Compare Pair Name", "id": "name", "sortable": "enabled", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Rows Compared", "id": "rows_compared", "sortable": "enabled", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Source Rows", "id": "source_rows", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Target Rows", "id": "target_rows", 
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal ", "minWidth":"8rem"},
+                    {"headerText": "Inserts", "id": "inserts", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Updates", "id": "updates", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Deletes", "id": "deletes", "headerClassName": "oj-helper-text-align-center",
+                    "className": " oj-sm-padding-0-vertical",
+                    "id": "action", "minWidth":"8rem"},
+                    {"headerText": "Rows OOS", "id": "rows_oos", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "},
+                    {"headerText": "Status", "id": "status", "minWidth":"8rem",
+                        "headerClassName": "oj-helper-text-align-center",
+                        "className": "oj-helper-overflow-wrap-anywhere oj-helper-white-space-normal "}]'
+        class="demo-table-container">
+        <template slot="rowTemplate" data-oj-as="row">
+            <tr>
+                <td><oj-bind-text value="[[row.data.name]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.rowsCompared]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.rowsFromSource]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.rowsFromTarget]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.numOfInserts]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.numOfUpdates]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.numOfDeletes]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.numRowsOos]]"></oj-bind-text></td>
+                <td><oj-bind-text value="[[row.data.status]]"></oj-bind-text></td>
+            </tr>
+        </template>
+    </oj-table> -->
+    
+    <oj-popup id="popup2" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <oj-progress-circle
+                aria-labelledby="indetLabel mdLabel"
+                size="md"
+                value="-1"></oj-progress-circle>            
+        </div>
+    </oj-popup>
+
+    <!-- <oj-messages
+        class="oj-color-invert"
+        messages="[[messagesDataprovider]]"
+        position="{}"
+        display="notification"
+        display-options.category="none"></oj-messages> -->
+</div>

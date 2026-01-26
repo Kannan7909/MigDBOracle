@@ -125,10 +125,20 @@
         <div id="drawer" class="oj-contrast-background oj-contrast-marker oj-offcanvas-start oj-offcanvas-page"
           style="width: 250px;height: 800px;">
           <div id="drawerContent">
-            <oj-navigation-list id="navList" data="[[navDataProvider]]" drill-mode="sliding" class="my-navlist"
+            <!-- <oj-navigation-list id="navList" data="[[navDataProvider]]" drill-mode="sliding" class="my-navlist"
               item.renderer="[[KnockoutTemplateUtils.getRenderer('navTemplate', true)]]" selection="{{selection.path}}">
+            </oj-navigation-list> -->
+            <oj-navigation-list drill-mode="collapsible" aria-label="Choose a navigation item" 
+              selection="{{selectedItem}}" data="[[menuDataProvider]]" id="navlist">
+              <template slot="itemTemplate" data-oj-as="item">
+                <li :id="[[item.data.id]]" :class="[[{'oj-disabled' : item.data.disabled === 'true'}]]">
+                  <a :id="[[item.data.path]]" on-click= "[[goToPage]]" style="padding-left: 10px;">
+                    <span :class="[[item.data.icons]]"></span>
+                    <oj-bind-text value="[[item.data.name]]"></oj-bind-text>
+                  </a>
+                </li>
+              </template>
             </oj-navigation-list>
-
           </div>
         </div>
         <div id="main" class="oj-sm-padding-2x">
