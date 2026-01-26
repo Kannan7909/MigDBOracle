@@ -1,0 +1,77 @@
+<!-- Oracle JET View for Migration Assessment -->
+<div class="oj-flex oj-sm-flex-direction-column" style="padding: 20px;">
+  
+  <!-- Header -->
+  <div class="oj-flex-item">
+    <h1 class="oj-typography-heading-xl">On Premise to AWS RDS Migration Assessment</h1>
+    <p class="oj-typography-body-md">Comprehensive database migration analysis tool</p>
+  </div>
+
+  <div class="oj-panel oj-sm-margin-2x-bottom oj-xl-margin-5x  oj-sm-padding-4x ">
+    <oj-select-single required label-hint="Choose CDB(in CDB Mode)" label-edge="inside" id="dbdet" style="max-width:18em"
+        label-hint="Database Name" data="[[DBDetDP]]" value="{{currentDB}}" on-value-changed="[[getSuppLog]]">
+    </oj-select-single>
+</div>
+<oj-dialog id="dberrDialog" dialog-title="Error" modality="modeless" cancel-behavior="[[CancelBehaviorOpt]]" style="display:none;width:500px;min-width:540px;max-width:550px;">
+    <div slot="body">
+        <oj-bind-text value='[[dberr]]'></oj-bind-text>
+    </div>
+</oj-dialog>
+
+<div class="oj-panel oj-sm-margin-2x-bottom oj-xl-margin-5x  oj-sm-padding-4x " >
+    <h6>Database Checks</h6>
+    <oj-table id='table' aria-label='All Table' data='[[dbsupplogDP]]' display='grid' selection-mode='{"row": "single"}'
+        columns='{{supplogcolumnArray}}' columns-default='{"sortable": "disabled"}' style='width: 100%;'>
+
+    </oj-table>
+    <br>
+</div>
+
+<oj-dialog id="SuppLogDialog" dialog-title="Working on it.." modality="modeless"
+    style="display:none;width:350px;min-width:240px;max-width:450px;" cancel-behavior="[[CancelBehaviorOpt]]">
+    <div slot="body">
+        <oj-progress-bar id="createbar" class="oj-progress-bar-embedded" value="-1">
+        </oj-progress-bar>
+    </div>
+</oj-dialog>
+
+<oj-dialog id="TimeoutSup" dialog-title="There is a technical issue" modality="modeless"
+    style="display:none;width:350px;min-width:240px;max-width:450px;" cancel-behavior="[[CancelBehaviorOpt]]">
+    <div slot="body">
+    </div>
+</oj-dialog>
+
+<oj-dialog id="ErrorLoad" dialog-title="Error" modality="modeless"
+style="display:none;width:450px;min-width:450px;max-width:450px;" cancel-behavior="[[CancelBehaviorOpt]]">
+    <div slot="body">
+        <oj-bind-for-each data="[[OPError]]">
+            <template data-oj-as="error">
+                <br>
+                <oj-bind-text value='[[error.data]]'></oj-bind-text>
+            </template>
+        </oj-bind-for-each>   
+    </div>
+</oj-dialog>
+
+  <!-- Messages -->
+  <div class="oj-flex-item" style="margin: 20px 0;">
+    <oj-messages messages="[[messages]]" display="notification"></oj-messages>
+  </div>
+
+ 
+
+<div class="oj-panel oj-sm-margin-2x-bottom">
+
+  <div style="margin-top: 8px; display: flex; justify-content: center;">
+    
+    <oj-button 
+      chroming="callToAction" 
+      disabled="[[isAssessing]]" on-oj-action="[[runAssessment]]">Run Assessment
+    </oj-button>
+
+  </div>
+
+</div>
+
+
+</div>

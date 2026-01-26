@@ -1,0 +1,25 @@
+{
+  "paths": {
+    "source": {
+      "common": "src",
+      "web": "src-web",
+      "hybrid": "src-hybrid",
+      "javascript": "js",
+      "typescript": "ts",
+      "styles": "css",
+      "themes": "themes"
+    },
+    "staging": {
+      "web": "web",
+      "hybrid": "hybrid",
+      "themes": "staged-themes"
+    }
+  },
+  "defaultBrowser": "chrome",
+  "sassVer": "1.80.5",
+  "defaultTheme": "redwood",
+  "generatorVersion": "11.1.0",
+  "watchInterval": 1000,
+  "exchange-url": "https://www.oracle.com/webfolder/technetwork/jet-1600/exchange-base-api.json",
+  "localComponentsSupport": false
+}

@@ -1,0 +1,126 @@
+<h6 class="demo-center-items oj-typography-heading-xl">Veridata Agent Config</h6>
+
+<div class="oj-panel oj-flex-item oj-sm-margin-4x-bottom oj-xl-margin-10x oj-xl-padding-10x oj-lg-margin-7x oj-lg-padding-7x oj-md-margin-4x oj-md-padding-4x oj-sm-margin-1x oj-sm-padding-1x">
+    <div class="oj-flex oj-sm-align-items-center oj-sm-justify-content-flex-end">
+        <oj-button on-oj-action="[[openAddAgentListener]]">Add Agent</oj-button>
+    </div>
+    <oj-masonry-layout id="masonryLayout" class="demo-custom-tile-sizes">
+        <div id="masonryLayout"
+            class="oj-flex oj-sm-flex-direction-row oj-sm-flex-wrap-wrap oj-sm-gap-3">
+            <oj-bind-for-each data="[[tileDataprovider]]">
+                <template data-oj-as="tileList">
+                    <div :id="[[tileList.data.id]]" 
+                        class="oj-panel oj-typography-bold oj-masonrylayout-tile-1x1"
+                        :class="[[tileList.data.status() === 'running' ? 'tile-started' : 'tile-stopped']]">
+                        <oj-bind-text value="[[tileList.data.name]]"></oj-bind-text>
+                        <br>
+                        <div class="oj-flex oj-sm-flex-items-initial
+                            oj-sm-align-items-center oj-sm-justify-content-center">
+                            <oj-menu-button display="icons">
+                                Action
+                                <oj-menu slot="menu" on-oj-menu-action="[[event => handleMenuAction(event, tileList.data)]]">
+                                    <oj-bind-for-each data="[[menuItems]]">
+                                        <template>
+                                            <oj-option
+                                                :id="[[$current.data.id]]"
+                                                :value="[[$current.data.label]]"
+                                                disabled="[[$current.data.disabled]]">
+                                                <span slot="startIcon" :class="[[$current.data.icon]]"></span>
+                                                <oj-bind-text value="[[$current.data.label]]"></oj-bind-text>
+                                            </oj-option>
+                                        </template>
+                                    </oj-bind-for-each>
+                                </oj-menu>
+                            </oj-menu-button>
+                        </div>
+                    </div>
+                </template>
+            </oj-bind-for-each>
+        </div>
+    </oj-masonry-layout>
+
+    <oj-popup id="popup1" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <div class="demo-popup-header oj-flex oj-sm-justify-content-space-between">
+                <h5 id="popupTitle">Agent Details</h5>
+                <oj-button id="btnCancel" class="oj-button-sm" display="icons"
+                    on-oj-action="[[cancelAddAgentListener]]">
+                    <span class="fa fa-close" slot="startIcon"></span>
+                    Cancel
+                </oj-button>
+            </div>
+            <div class="demo-popup-content">
+                <div class="oj-panel oj-sm-padding-4x oj-sm-margin-2x-top" style="width: 500px;">
+                    <oj-validation-group id="AgentAddValidator" role="group" valid="{{agentValid}}" aria-labelledby="grouplabelid">
+                        <oj-form-layout id="form-agent-db" direction="row" max-columns="2">
+                            <oj-input-text
+                                id="agent_name"
+                                label-hint="Agent Name"
+                                required="true"
+                                value="{{agent_name}}"></oj-input-text>
+                            <oj-select-single
+                                id="dbname"
+                                label-hint="Database Type"
+                                value="{{dbname}}"
+                                data="[[dbTypesDp]]"
+                                required="true"></oj-select-single>
+                        </oj-form-layout>
+                        <oj-form-layout id="form-agent-port" direction="row" max-columns="1">
+                            <oj-input-text
+                                id="port"
+                                value="{{port}}"
+                                label-hint="Port"
+                                required="true"
+                                label-edge="inside"
+                                placeholder="Enter port (e.g. 7001)"
+                                pattern="[0-9]*"
+                                on-keypress="[[eatNonNumbers]]">
+                            </oj-input-text>
+                        </oj-form-layout>
+                    </oj-validation-group>
+                    <div class="oj-flex oj-sm-justify-content-flex-end">
+                        <oj-button
+                            id="add"
+                            slot="value"
+                            on-oj-action="[[addAgent]]">
+                            Add
+                        </oj-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </oj-popup>
+
+    <oj-popup id="popup2" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <oj-progress-circle
+                aria-labelledby="indetLabel mdLabel"
+                size="md"
+                value="-1"></oj-progress-circle>            
+        </div>
+    </oj-popup>
+
+    <oj-popup id="log-popup" class="demo-popup" auto-dismiss="none" modality="modal"
+        aria-labelledby="popupTitle" position.my.horizontal="center" position.my.vertical="center"
+        position.at.horizontal="center" position.at.vertical="center" position.of="window" tail="none">
+        <div class="demo-popup-header oj-flex oj-sm-justify-content-space-between">
+            <h5 id="popupTitle">Agent Log</h5>
+            <oj-button id="btnCancel" class="oj-button-sm" display="icons"
+                on-oj-action="[[cancelLogListener]]">
+                <span class="fa fa-close" slot="startIcon"></span>
+                Cancel
+            </oj-button>
+        </div>
+        <div class="demo-popup-body oj-sm-padding-2x">
+            <div class="oj-panel oj-sm-padding-4x oj-sm-margin-2x-top"
+                style="max-height: 400px; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; 
+                background: #f9f9f9;">
+                <oj-bind-text value="[[logs]]"></oj-bind-text>
+            </div>            
+        </div>
+    </oj-popup>
+</div>

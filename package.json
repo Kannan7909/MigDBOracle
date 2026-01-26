@@ -1,0 +1,21 @@
+{
+  "name": "Skylift MigDB for Oracle Database",
+  "version": "1.0.0",
+  "description": "An Skylift Database Migration Application",
+  "dependencies": {
+    "@oracle/oraclejet": "~18.1.0",
+    "@oracle/oraclejet-core-pack": "~18.1.0"
+  },
+  "devDependencies": {
+    "@oracle/ojet-cli": "^18.1.0",
+    "extract-zip": "^1.7.0",
+    "fs-extra": "^8.1.0",
+    "glob": "7.2.0",
+    "sass": "^1.89.1",
+    "underscore": "^1.10.2"
+  },
+  "engines": {
+    "node": ">=12.21.0"
+  },
+  "private": true
+}

@@ -1,0 +1,2 @@
+define(['exports', './VirtualizedCollection-63223f5e', 'preact/jsx-runtime', 'preact/hooks', './useViewportIntersect-b2d47a4b', './Collection-46cfa244', 'preact'], (function(e,t,i,r,o,a,l){"use strict";e.PLACEHOLDER_STYLE_CLASS=t.PLACEHOLDER_STYLE_CLASS,e.VirtualizedCollection=t.VirtualizedCollection,e.getVirtualizedRangeExtractor=t.getVirtualizedRangeExtractor,Object.defineProperty(e,"__esModule",{value:!0})}));
+//# sourceMappingURL=PRIVATE_VirtualizedCollection.js.map
