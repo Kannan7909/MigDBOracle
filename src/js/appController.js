@@ -64,7 +64,7 @@ define([ 'ojs/ojoffcanvas' , 'knockout', 'ojs/ojmodule-element-utils', 'ojs/ojre
        { path: 'ggadmin', detail : {label: 'Setup',iconClass: 'oj-navigationlist-item-icon fa fa-cogs',dep_url : self.onepDepUrl} }, 
        { path: 'agent', detail : {label: 'Agent',iconClass: 'oj-navigationlist-item-icon fa fa-file-code-o',dep_url : self.onepDepUrl} },
        { path: 'comparePadMonitor', detail : {label: 'Compare Pad Monitor',iconClass: 'oj-navigationlist-item-icon fa fa-file-code-o',dep_url : self.onepDepUrl} },
-       { path: 'tshoot', detail : {label: 'Troubleshoot',iconClass: 'oj-navigationlist-item-icon fa fa-search',dep_url : self.onepDepUrl} }, 
+       { path: 'tshoot', detail : {label: 'Troubleshoot',iconClass: 'oj-navigationlist-item-icon fa-solid fa-code-compare',dep_url : self.onepDepUrl} }, 
        { path: 'logfile', detail : {label: 'LogFile',iconClass: 'oj-navigationlist-item-icon fas fa-file-alt',dep_url : self.onepDepUrl} },
        { path: 'DBAssessment', detail : {label: 'Migration Assessment',iconClass: 'oj-navigationlist-item-icon fas fa-file-alt',dep_url : self.onepDepUrl} },
        { path: 'DBAssessMon', detail : {label: 'Migration Assessment Monitor',iconClass: 'oj-navigationlist-item-icon fas fa-file-alt',dep_url : self.onepDepUrl} }
@@ -91,11 +91,13 @@ define([ 'ojs/ojoffcanvas' , 'knockout', 'ojs/ojmodule-element-utils', 'ojs/ojre
         { name: "Troubleshoot", id: "tshoot", icons: "oj-navigationlist-item-icon fa fa-search", path: "tshoot", dep_url: self.onepDepUrl },
         { name: "LogFile", id: "logfile", icons: "oj-navigationlist-item-icon fas fa-file-alt", path: "logfile", dep_url: self.onepDepUrl },
 
-        { name: "Migration Assessment", id: "DBAssessment", icons: "oj-navigationlist-item-icon fas fa-file-alt", path: "DBAssessment", dep_url: self.onepDepUrl },
-        // { name: "Migration Assessment Monitor", id: "DBAssessMon", icons: "oj-navigationlist-item-icon fas fa-file-alt", path: "DBAssessMon", dep_url: self.onepDepUrl },
-
-        
-        { name: "Compare Pad", id: "comparePad", icons: "oj-navigationlist-item-icon fa fa-file-code-o",
+                { name: "Assessment", id: "Assessment", icons: "oj-navigationlist-item-icon fa-solid fa-code-compare",
+          children: [
+            { name: "Create Job", id: "DBAssessment", icons: "fa-solid fa-landmark", path: "DBAssessment", dep_url: self.onepDepUrl },
+            { name: "Monitor Job", id: "DBAssessMon", icons: "fa-solid fa-landmark", path: "DBAssessMon", dep_url: self.onepDepUrl }
+          ]
+        },        
+        { name: "Compare Pad", id: "comparePad", icons: "oj-navigationlist-item-icon fa-solid fa-code-compare",
           children: [
             { name: "Configure", id: "agent", icons: "fa-solid fa-landmark", path: "agent", dep_url: self.onepDepUrl },
             { name: "Monitor", id: "comparePadMonitor", icons: "fa-solid fa-landmark", path: "comparePadMonitor", dep_url: self.onepDepUrl }

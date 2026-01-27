@@ -1472,16 +1472,14 @@ body {
   font-size: 2rem;
   font-weight: bold;
   margin-bottom: 8px;
-  /* color: #312D2A; */
 }
 
 .kpi-label {
   font-size: 0.875rem;
-  color: #5D5A58;
   font-weight: 500;
 }
 
-.kpi-blue  { color: #0066CC !important; }
+.kpi-blue  { color: #0066CC; }
 .kpi-pink  { color: #E91E63; }
 .kpi-cyan  { color: #00BCD4; }
 .kpi-green  { color: #4CAF50; }

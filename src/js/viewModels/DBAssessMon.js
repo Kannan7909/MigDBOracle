@@ -29,6 +29,8 @@ function(ko, oj, ojknockout,app, ojtable, ArrayDataProvider) {
       self.requiredMemory = ko.observable();
       self.peakIops = ko.observable();
       self.effectiveCores = ko.observable();
+      self.storageTypeNeeded = ko.observable();
+      self.recommendedCores = ko.observable();
       self.tablespaceMetrics = ko.observableArray();
        // UI state
     self.currentView = ko.observable('connection'); // connection, results, assessments
@@ -91,7 +93,7 @@ var monAll;
           );
 
           self.tablespaceMetrics.removeAll();
-          self.tablespaceMetrics(data[0].tablespaces || []);
+          self.tablespaceMetrics(data[0]['tablespaces']['tablespaces']|| []);
 
           self.featuresList.removeAll();
           const features = data[1] || [];
@@ -125,6 +127,9 @@ var monAll;
           self.requiredVcpus(self.requirements().required_vcpus || 0);
           self.requiredMemory(self.requirements().required_memory_gb || 0);
           self.peakIops(self.sourceMetrics().peak_total_iops || 0);
+          self.effectiveCores(data[4].cpu_analysis['peak_effective_cores']||0);
+          self.recommendedCores(data[4].cpu_analysis['recommended_cores_with_buffer']||0);
+          self.storageTypeNeeded(data[4].storage['type']||0);
 
           // self.kpiData.removeAll();
           self.kpiData([
@@ -144,7 +149,7 @@ var monAll;
               id: 3,
               value: self.avgCpuPct(),
               label: "Avg CPU %",
-              styleClass: "kpi-blue"
+              styleClass: "kpi-cyan"
             },
             {
               id: 4,
@@ -162,7 +167,7 @@ var monAll;
               id: 6,
               value: self.requiredMemory(),
               label: "Required Memory (GB)",
-              styleClass: "kpi-blue"
+              styleClass: "kpi-green"
             },
             {
               id: 7,
@@ -175,11 +180,25 @@ var monAll;
               value: self.effectiveCores(),
               label: "Effective CPU Cores",
               styleClass: "kpi-blue"
+            },
+                        {
+              id: 9,
+              value: self.storageTypeNeeded(),
+              label: "Storage Type",
+              styleClass: "kpi-blue"
+            },
+                        {
+              id: 10,
+              value: self.recommendedCores(),
+              label: "Recommended Cores",
+              styleClass: "kpi-blue"
             }
           ]);
 
           self.addMessage("✓ Assessment completed successfully!", "confirmation");
           self.currentView("results");
+          console.log(  data[0]['tablespaces']['tablespaces'])
+          return self;
         }
       });
     };

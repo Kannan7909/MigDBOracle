@@ -1,3 +1,17 @@
+
+
+
+  <oj-select-single
+    id="select1"
+    label-hint="Select Assessment"
+    label-edge="inside"
+    class="oj-form-control-max-width-md"
+    on-oj-value-action="[[assessmentChangeActionHandler]]"
+    data="[[assesmentListDP]]"
+    value="{{AssessmentID}}"
+    style="margin-bottom: 20px;"></oj-select-single>
+
+
 <div class="oj-flex oj-sm-flex-direction-column" style="padding: 20px;">
   <div class="oj-flex-item" data-bind="visible: currentView() != 'results'">
     <div class="oj-panel">
@@ -11,15 +25,7 @@
 
   <!-- Results View -->
 <div class="oj-flex-item" data-bind="visible: currentView() === 'results'">
-  <oj-select-single
-    id="select1"
-    label-hint="Select Assessment"
-    label-edge="inside"
-    class="oj-form-control-max-width-md"
-    on-oj-value-action="[[assessmentChangeActionHandler]]"
-    data="[[assesmentListDP]]"
-    value="{{AssessmentID}}"
-    style="margin-bottom: 20px;"></oj-select-single>
+
   
   <oj-c-card-view
     data="[[kpiDP]]"
@@ -51,7 +57,11 @@
   data="[[tablespaceDP]]"
   columns-default.sortable="disabled"
   layout="fixed"
-  columns='[{"headerText": "Tablespace",
+  columns='[{"headerText": "DBName",
+              "id": "pdb_name",
+              "sortable": "enabled",
+              "minWidth":"8rem"},
+            {"headerText": "Tablespace",
               "id": "tablespace",
               "sortable": "enabled",
               "minWidth":"8rem"},
@@ -60,6 +70,9 @@
   class="demo-table-container">
   <template slot="rowTemplate" data-oj-as="row">
     <tr>
+      <td>
+        <oj-bind-text value="[[row.data.pdb_name]]"></oj-bind-text>
+      </td>
       <td>
         <oj-bind-text value="[[row.data.tablespace]]"></oj-bind-text>
       </td>
@@ -83,7 +96,7 @@
   columns='[{"headerText": "Instance Class",
               "id": "instance_class",
               "sortable": "enabled",
-              "minWidth":"8rem"},
+              "minWidth":"20rem"},
             {"headerText": "vCPUs",
               "id": "vcpus"},
             {"headerText": "Memory (GB)",
@@ -94,7 +107,8 @@
             {"headerText": "Max IOPS",
               "id": "max_iops"},
             {"headerText": "Estimated Monthly Cost $",
-              "id": "estimated_monthly_cost"}]'
+              "id": "estimated_monthly_cost",
+            "minWidth":"12rem"}]'
   class="demo-table-container">
   <template slot="rowTemplate" data-oj-as="row">
     <tr>
