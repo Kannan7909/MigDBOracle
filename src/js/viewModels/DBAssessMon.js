@@ -79,7 +79,8 @@ var monAll;
         },
 
         success: function (data) {
-
+          // console.log(data);
+          
           self.databaseMetrics.removeAll();
           self.databaseMetrics.push(
             { label: "Database Size (GB)", value: data[0].size_gb },
@@ -480,9 +481,11 @@ var monAll;
         }
         else {
           app.onAppSuccess();
-          self.monAssessment();
-          self.loadAssessments();
-          self.currentView('connection')
+          if(self.AssessmentID()){           
+            self.currentView('analyzing')
+            self.monAssessment();
+          }
+          self.loadAssessments(); 
         };
       }
 

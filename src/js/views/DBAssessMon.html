@@ -1,7 +1,5 @@
 
-
-
-  <oj-select-single
+<oj-select-single
     id="select1"
     label-hint="Select Assessment"
     label-edge="inside"
@@ -13,7 +11,7 @@
 
 
 <div class="oj-flex oj-sm-flex-direction-column" style="padding: 20px;">
-  <div class="oj-flex-item" data-bind="visible: currentView() != 'results'">
+  <div class="oj-flex-item" data-bind="visible: currentView() === 'connection'">
     <div class="oj-panel">
       <div  style="margin-top: 20px;">
         <oj-progress-bar value="-1"></oj-progress-bar>
