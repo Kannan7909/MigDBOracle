@@ -44,7 +44,7 @@ define(['ojs/ojcore', 'knockout', 'appController', 'appUtils',
                         }
                         var key = "."+generateString(8);
            $.ajax({
-               url: "http://18.201.183.229:9030/oneplogin",
+               url: "http://63.34.22.78:9030/oneplogin",
                type: 'POST',
                data: JSON.stringify({
                    user: self.OnePlaceuserName(),

@@ -204,7 +204,7 @@ define([ 'ojs/ojoffcanvas' , 'knockout', 'ojs/ojmodule-element-utils', 'ojs/ojre
         document.querySelector('#RemoteDeploymentDialog').open();
         self.onepDeployList([]);
         $.ajax({
-          url: "http://18.201.183.229:9030/onepdep",
+          url: "http://63.34.22.78:9030/onepdep",
           type: 'GET',
           dataType: 'json',
           context: self,
@@ -231,7 +231,7 @@ define([ 'ojs/ojoffcanvas' , 'knockout', 'ojs/ojmodule-element-utils', 'ojs/ojre
     self.SwitchDeployment = (event) =>{s
       self.onepDepUrl('');
       $.ajax({
-        url: "http://18.201.183.229:9030/onepdepurl",
+        url: "http://63.34.22.78:9030/onepdepurl",
         type: 'POST',
         data: JSON.stringify({
           dep: self.DepName()
